@@ -291,9 +291,9 @@
     <section class="method">
       <div class="eyebrow">The fine print</div>
       <h2>How we estimate your upside</h2>
-      <p>We work out what a typical app like yours earns per user: the category median, adjusted for platform (iOS users pay more) and geo mix (a user in the US is worth several times a user in an emerging market). Multiply that by your MAU, subtract what you earn today, and annualize: that's your upside to median. Top-quartile apps earn about 3× the median per user; that's the second number.</p>
+      <p>We work out what a typical app like yours earns per user: the category median, adjusted for platform (iOS users pay more) and geo mix (a user in North America is worth about 5× a user in India or Southeast Asia). Multiply that by your MAU, subtract what you earn today, and annualize: that's your upside to median. Top-quartile apps earn about 3× the median per user; that's the second number.</p>
       <p>The valuation range is 2–4× annual profit (SDE), the multiples we pay, nudged up by a higher score, stronger retention and a longer track record.</p>
-      <p>Benchmarks are directional medians a2 uses when we look at apps: they're meant to tell you whether you're in the right ballpark, not to grade you to the decimal.</p>
+      <p>Benchmarks are category medians drawn from published industry data on app revenue, conversion, retention and engagement. They're meant to tell you whether you're in the right ballpark, not to grade you to the decimal.</p>
     </section>
 
     <footer>
@@ -306,21 +306,24 @@
   (function () {
     // Directional category medians. arpu: monthly gross revenue per MAU (at a ~45% top-tier geo mix);
     // conv: paying share of MAU; stick: DAU/MAU; sess: minutes per session; d1/d30: retention.
+    // Category medians from published industry benchmarks.
+    // arpu: monthly gross revenue per MAU at a ~45% top-tier geo mix; conv: paying share;
+    // stick: DAU/MAU; sess: minutes per session; d1/d30: retention.
     var BENCH = {
-      productivity:  { arpu: 0.30, conv: 0.030, stick: 0.15, sess: 5,  d1: 0.25, d30: 0.07, label: "productivity apps" },
-      utilities:     { arpu: 0.08, conv: 0.015, stick: 0.12, sess: 2,  d1: 0.25, d30: 0.05, label: "utility apps" },
-      health:        { arpu: 0.45, conv: 0.035, stick: 0.12, sess: 6,  d1: 0.22, d30: 0.06, label: "health & fitness apps" },
-      education:     { arpu: 0.25, conv: 0.025, stick: 0.15, sess: 9,  d1: 0.22, d30: 0.05, label: "education apps" },
-      entertainment: { arpu: 0.12, conv: 0.020, stick: 0.22, sess: 12, d1: 0.27, d30: 0.07, label: "reading & media apps" },
-      games:         { arpu: 0.12, conv: 0.020, stick: 0.18, sess: 8,  d1: 0.28, d30: 0.04, label: "games" },
-      social:        { arpu: 0.05, conv: 0.010, stick: 0.30, sess: 10, d1: 0.28, d30: 0.07, label: "social apps" },
-      finance:       { arpu: 0.35, conv: 0.030, stick: 0.15, sess: 3,  d1: 0.30, d30: 0.09, label: "finance apps" },
-      lifestyle:     { arpu: 0.15, conv: 0.020, stick: 0.15, sess: 5,  d1: 0.22, d30: 0.05, label: "lifestyle apps" }
+      productivity:  { arpu: 0.30, conv: 0.021, stick: 0.15, sess: 3.5,  d1: 0.25, d30: 0.04, label: "productivity apps" },
+      utilities:     { arpu: 0.08, conv: 0.021, stick: 0.15, sess: 2,    d1: 0.25, d30: 0.04, label: "utility apps" },
+      health:        { arpu: 0.50, conv: 0.035, stick: 0.15, sess: 3.5,  d1: 0.25, d30: 0.04, label: "health & fitness apps" },
+      education:     { arpu: 0.32, conv: 0.021, stick: 0.15, sess: 3.5,  d1: 0.25, d30: 0.04, label: "education apps" },
+      entertainment: { arpu: 0.12, conv: 0.021, stick: 0.15, sess: 7.3,  d1: 0.25, d30: 0.04, label: "reading & media apps" },
+      games:         { arpu: 0.09, conv: 0.013, stick: 0.20, sess: 30.75, d1: 0.27, d30: 0.05, label: "games" },
+      social:        { arpu: 0.05, conv: 0.021, stick: 0.21, sess: 2.5,  d1: 0.25, d30: 0.04, label: "social apps" },
+      finance:       { arpu: 0.35, conv: 0.021, stick: 0.22, sess: 1.1,  d1: 0.12, d30: 0.02, label: "finance apps" },
+      lifestyle:     { arpu: 0.15, conv: 0.021, stick: 0.15, sess: 3.5,  d1: 0.25, d30: 0.04, label: "lifestyle apps" }
     };
-    var PLATFORM = { ios: 1.4, android: 0.65, both: 1.0, web: 1.0 };
-    var TOP_Q = 3; // top-quartile apps earn roughly 3x the median per user
-    // Geo: benchmarks assume ~45% of users in top-tier markets. 0% -> 0.35x, 45% -> 1x, 100% -> 1.8x.
-    var geoMult = function (t1) { return 0.35 + 1.45 * t1; };
+    var PLATFORM = { ios: 1.45, android: 0.6, both: 1.0, web: 1.0 }; // iOS earns ~2.2-2.7x Android per user
+    var TOP_Q = 3; // top-quartile apps earn roughly 2.5-3x the median per user
+    // Geo: top-tier markets earn ~4x the rest per user. Benchmarks assume ~45% top-tier: 0% -> 0.4x, 45% -> 1x, 100% -> 1.73x.
+    var geoMult = function (t1) { return 0.4 + 1.333 * t1; };
 
     var $ = function (id) { return document.getElementById(id); };
     var num = function (id) { var v = String($(id).value || "").replace(/[^0-9.]/g, ""); var n = parseFloat(v); return isFinite(n) && n >= 0 ? n : null; };
@@ -436,7 +439,7 @@
       });
       if (c.t1 < 0.3) add("Turn on regional pricing", "Most of your users are outside top-tier markets. Price-localizing your plans (and showing ads where people won't pay) usually lifts revenue in those countries more than any feature will.");
       if (c.plat === "ios") add("Ship on Android", "You're iOS-only. A port often adds 30–60% more users at lower acquisition cost — and makes the app easier to sell.");
-      if (c.plat === "android") add("Ship on iOS", "iOS users typically pay 1.5–2× more per user. If your app works on Android, it's likely leaving the higher-paying half of the market untouched.");
+      if (c.plat === "android") add("Ship on iOS", "iOS users typically bring in 2–2.5× more revenue per user than Android users. If your app works on Android, it's likely leaving the higher-paying half of the market untouched.");
       if (c.t1 >= 0.3) add("Localize your store listing", "Translating screenshots and descriptions into 5–10 languages is a low-cost way to grow installs in markets competitors ignore.");
       add("Raise prices for new users", "You're already monetizing well. A grandfathered price increase for new subscribers is usually the cheapest revenue you'll ever find.");
       return out;
