@@ -34,6 +34,7 @@ export async function onRequestPost({ request, env }) {
     openToOffer: Boolean(data.openToOffer),
     inputs: data.inputs && typeof data.inputs === "object" ? data.inputs : {},
     results: data.results && typeof data.results === "object" ? data.results : {},
+    store: data.store && typeof data.store === "object" ? data.store : null,
     page: str(data.page),
     referrer: str(data.referrer, 500),
     country: request.cf?.country || null,
@@ -47,11 +48,14 @@ export async function onRequestPost({ request, env }) {
   }
   if (env.LEAD_WEBHOOK_URL) {
     const r = lead.results, i = lead.inputs;
+    const pc = (x) => (typeof x === "number" ? Math.round(x * 100) + "%" : "?");
     const text =
       `${lead.openToOffer ? "🔥 OPEN TO OFFER — " : ""}New calculator lead: ${email}\n` +
       `${i.appName || "(no name)"} ${lead.appUrl || ""}\n` +
       `Score ${r.score} (${r.tier}) · ${i.category}/${i.platform} · MAU ${i.mau} · MRR $${i.revenue} · costs $${i.costs ?? "?"}\n` +
-      `SDE $${r.sde} · est. $${r.valuationLow}–$${r.valuationHigh}`;
+      `Top-tier geo ${pc(i.tier1Share)} · D1 ${pc(i.d1Retention)} · D30 ${pc(i.d30Retention)} · session ${i.sessionMinutes ?? "?"} min\n` +
+      (lead.store ? `Store: ★${lead.store.rating ?? "?"} (${lead.store.ratingCount ?? "?"} ratings)${lead.store.installs ? " · " + lead.store.installs + " downloads" : ""}\n` : "") +
+      `SDE $${r.sde} · est. $${r.valuationLow}–$${r.valuationHigh} · upside to median $${r.upsideMedian ?? "?"}/yr`;
     tasks.push(fetch(env.LEAD_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
