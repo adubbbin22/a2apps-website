@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFBF6">
+  <meta name="description" content="How well does your app monetize? Enter a few numbers and get a free Monetization Score, your rank against apps in your category, and where the money is hiding.">
+  <meta property="og:title" content="App Monetization Score — a2 apps">
+  <meta property="og:description" content="Free, 60-second check: how your app's revenue per user, conversion, engagement and margin stack up against its category.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFFBF6'/%3E%3Ctext x='28' y='47' font-family='Georgia,serif' font-size='44' text-anchor='middle' fill='%23121212'%3Ea%3C/text%3E%3Ctext x='45' y='27' font-family='Georgia,serif' font-size='22' fill='%23CC5A2A'%3E2%3C/text%3E%3C/svg%3E">
+  <title>App Monetization Score — a2 apps</title>
+  <style>
+    :root { --paper:#FFFBF6; --ink:#121212; --terra:#CC5A2A; --sage:#E6E9DE; --muted:#5a5a5a; --faint:#8a8a8a; --rule:rgba(18,18,18,.1);
+      --serif:"Instrument Serif","Fraunces",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--paper); color:var(--ink);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; letter-spacing:-0.01em;
+      font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+    ::selection { background:rgba(204,90,42,.2); }
+    a { color:var(--terra); text-underline-offset:3px; }
+    .wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+    header { position:sticky; top:0; z-index:10; background:rgba(255,251,246,.85); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid rgba(18,18,18,.08); }
+    header .wrap { height:64px; display:flex; align-items:center; justify-content:space-between; }
+    .brand { font-family:var(--serif); font-size:26px; color:var(--ink); text-decoration:none; }
+    .brand sup { color:var(--terra); font-size:15px; }
+    header nav a { font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:var(--ink); text-decoration:none; margin-left:20px; opacity:.75; }
+    header nav a:hover, header nav a[aria-current] { opacity:1; color:var(--terra); }
+
+    .eyebrow { font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--terra); }
+    .hero { padding:56px 0 8px; max-width:760px; }
+    h1 { font-family:var(--serif); font-weight:400; font-size:clamp(40px,7vw,68px); line-height:1; letter-spacing:-0.03em; margin:14px 0 16px; }
+    h1 em { color:var(--terra); }
+    .lede { font-size:18px; color:var(--muted); margin:0; max-width:56ch; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+    .chip { font-family:var(--mono); font-size:11px; letter-spacing:.04em; padding:6px 12px; border-radius:999px; border:1px solid var(--rule); background:#fff; color:#3a3a3a; }
+
+    .grid { display:grid; grid-template-columns:1fr; gap:24px; margin:40px 0 0; align-items:start; }
+    @media (min-width:960px){ .grid { grid-template-columns:1.05fr .95fr; gap:40px; } .results { position:sticky; top:88px; } }
+
+    .card { background:#fff; border:1px solid var(--rule); border-radius:22px; padding:28px; }
+    @media (max-width:600px){ .card { padding:20px; border-radius:18px; } }
+    .card h2 { font-family:var(--serif); font-weight:400; font-size:28px; line-height:1.15; margin:0 0 4px; letter-spacing:-0.02em; }
+    .step { font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); margin:28px 0 12px; padding-top:20px; border-top:1px solid var(--rule); }
+    .step:first-of-type { margin-top:16px; }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .fields .full { grid-column:1 / -1; }
+    @media (max-width:520px){ .fields { grid-template-columns:1fr; } }
+    label.f { display:block; }
+    label.f > span { display:block; font-size:13px; font-weight:500; color:#2a2a2a; margin-bottom:6px; }
+    label.f > span small { font-weight:400; color:var(--faint); }
+    input, select { width:100%; font:inherit; font-size:15px; color:var(--ink); background:var(--paper); border:1px solid rgba(18,18,18,.14); border-radius:12px; padding:11px 12px; outline:none; transition:border-color .15s, box-shadow .15s; }
+    input:focus, select:focus { border-color:var(--terra); box-shadow:0 0 0 3px rgba(204,90,42,.15); background:#fff; }
+    .money { position:relative; }
+    .money::before { content:"$"; position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--faint); font-size:15px; pointer-events:none; }
+    .money input { padding-left:24px; }
+    .hint { font-size:12px; color:var(--faint); margin:4px 0 0; }
+    .seg { display:flex; flex-wrap:wrap; gap:8px; }
+    .seg input { position:absolute; opacity:0; width:1px; height:1px; }
+    .seg label { font-size:13px; padding:8px 14px; border-radius:999px; border:1px solid rgba(18,18,18,.14); background:var(--paper); cursor:pointer; user-select:none; transition:all .15s; }
+    .seg input:checked + label { background:var(--ink); color:#fff; border-color:var(--ink); }
+    .seg input:focus-visible + label { box-shadow:0 0 0 3px rgba(204,90,42,.3); }
+
+    /* results */
+    .results .card { padding:0; overflow:hidden; }
+    .score-top { padding:28px; background:var(--ink); color:#fff; position:relative; }
+    .score-top .eyebrow { color:#e9a27f; }
+    .score-row { display:flex; align-items:center; gap:24px; margin-top:14px; }
+    .dial { width:132px; height:132px; flex-shrink:0; position:relative; }
+    .dial svg { width:100%; height:100%; transform:rotate(-90deg); }
+    .dial .num { position:absolute; inset:0; display:grid; place-items:center; font-family:var(--serif); font-size:52px; line-height:1; }
+    .dial .num small { display:block; font-family:var(--mono); font-size:10px; letter-spacing:.14em; opacity:.5; text-align:center; margin-top:4px; }
+    .tier { font-family:var(--serif); font-size:30px; line-height:1.05; letter-spacing:-0.02em; }
+    .rank { font-family:var(--mono); font-size:12px; letter-spacing:.04em; opacity:.75; margin-top:8px; }
+    .empty { opacity:.55; font-size:14px; margin-top:10px; }
+    .metrics { padding:8px 28px 4px; }
+    .metric { padding:16px 0; border-bottom:1px solid var(--rule); }
+    .metric:last-child { border-bottom:0; }
+    .metric-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+    .metric-name { font-size:14px; font-weight:500; }
+    .metric-val { font-family:var(--mono); font-size:13px; }
+    .bar { position:relative; height:8px; border-radius:99px; background:rgba(18,18,18,.07); margin-top:10px; }
+    .bar i { position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:var(--terra); width:0; transition:width .5s cubic-bezier(.2,.8,.2,1); }
+    .bar b { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--ink); opacity:.35; left:50%; }
+    .metric-foot { display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color:var(--faint); margin-top:6px; }
+
+    .gate { margin:0 28px 28px; padding:22px; border-radius:18px; background:var(--sage); }
+    .gate h3 { font-family:var(--serif); font-weight:400; font-size:24px; line-height:1.15; margin:0 0 6px; }
+    .gate p { margin:0; font-size:14px; color:#3a3a3a; }
+    .teaser { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0; }
+    .teaser div { background:rgba(255,255,255,.7); border-radius:12px; padding:12px; }
+    .teaser span { display:block; font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); }
+    .teaser strong { display:block; font-family:var(--serif); font-weight:400; font-size:24px; filter:blur(6px); user-select:none; }
+    .gate form { display:grid; gap:10px; }
+    .gate input { background:#fff; }
+    .check { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:#2a2a2a; cursor:pointer; }
+    .check input { width:16px; height:16px; margin-top:3px; flex-shrink:0; accent-color:var(--terra); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:999px; background:var(--ink); color:#fff; font:inherit; font-size:15px; font-weight:500; padding:14px 24px; cursor:pointer; text-decoration:none; transition:transform .15s, box-shadow .15s, opacity .15s; }
+    .btn:hover { transform:translateY(-1px); box-shadow:0 10px 28px rgba(0,0,0,.18); }
+    .btn[disabled] { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+    .btn.ghost { background:#fff; color:var(--ink); border:1px solid rgba(18,18,18,.2); }
+    .fine { font-size:12px !important; color:#6a6a6a !important; }
+    .err { color:#a23b12 !important; font-size:13px !important; }
+    [hidden] { display:none !important; }
+    .appcard { display:flex; gap:14px; align-items:center; padding:14px; border:1px solid var(--rule); border-radius:16px; background:var(--paper); }
+    .appcard img { width:56px; height:56px; border-radius:14px; flex-shrink:0; background:#eee; object-fit:cover; }
+    .appcard .an { font-weight:600; font-size:15px; line-height:1.3; }
+    .appcard .ad { font-size:13px; color:var(--muted); }
+    .appcard .am { font-family:var(--mono); font-size:11px; color:var(--faint); margin-top:4px; }
+    .range { display:flex; align-items:center; gap:14px; }
+    .range input[type=range] { flex:1; padding:0; border:0; background:none; box-shadow:none; accent-color:var(--terra); height:28px; }
+    .range output { font-family:var(--mono); font-size:13px; min-width:44px; text-align:right; }
+    .pctin { position:relative; }
+    .pctin::after { content:"%"; position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--faint); font-size:15px; pointer-events:none; }
+    .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+
+    .report { display:none; padding:0 28px 28px; }
+    .report.on { display:block; }
+    .big { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:4px 0 20px; }
+    .big div { border:1px solid var(--rule); border-radius:14px; padding:14px; background:var(--paper); }
+    .big span { display:block; font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); }
+    .big strong { display:block; font-family:var(--serif); font-weight:400; font-size:28px; line-height:1.1; margin-top:4px; }
+    .big em { display:block; font-style:normal; font-size:12px; color:var(--muted); margin-top:2px; }
+    .report h3 { font-family:var(--serif); font-weight:400; font-size:24px; margin:8px 0 10px; }
+    .recs { list-style:none; padding:0; margin:0; counter-reset:r; }
+    .recs li { counter-increment:r; position:relative; padding:12px 0 12px 36px; border-top:1px solid var(--rule); font-size:14px; color:#2a2a2a; }
+    .recs li::before { content:counter(r); position:absolute; left:0; top:12px; width:24px; height:24px; border-radius:50%; background:var(--ink); color:#fff; font-family:var(--mono); font-size:11px; display:grid; place-items:center; }
+    .recs li strong { display:block; color:var(--ink); font-size:15px; }
+    .cta { margin-top:20px; padding:20px; border-radius:16px; background:var(--sage); }
+    .cta p { margin:0 0 12px; font-size:14px; color:#2a2a2a; }
+
+    .method { max-width:760px; margin:72px 0 0; }
+    .method h2 { font-family:var(--serif); font-weight:400; font-size:32px; letter-spacing:-0.02em; margin:0 0 8px; }
+    .method p, .method li { color:#2a2a2a; font-size:15px; }
+    .method ul { padding-left:20px; }
+    footer { margin-top:80px; border-top:1px solid var(--rule); padding:24px 0 48px; font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--faint); display:flex; flex-wrap:wrap; gap:12px 20px; justify-content:space-between; }
+    footer a { color:var(--faint); }
+    @media (prefers-reduced-motion: reduce){ html { scroll-behavior:auto; } .bar i, .btn { transition:none; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <a class="brand" href="./">a<sup>2</sup> apps</a>
+    <nav><a href="./">Home</a><a href="calculator.html" aria-current="page">Calculator</a><a href="./#contact">Contact</a></nav>
+  </div></header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Free tool · 60 seconds</div>
+      <h1>How well does your app <em>actually</em> monetize?</h1>
+      <p class="lede">Plug in a few numbers. Get a Monetization Score, your rank against apps in your category, and a plain-English read on where the money is hiding. Your score updates as you type, and your numbers stay in your browser until you ask for the full report.</p>
+      <div class="chips"><span class="chip">No signup to see your score</span><span class="chip">Category benchmarks</span><span class="chip">Valuation range included</span></div>
+    </section>
+
+    <div class="grid">
+      <!-- INPUTS -->
+      <section class="card" aria-labelledby="in-h">
+        <h2 id="in-h">Your app</h2>
+        <p class="hint" style="margin:0">Rough numbers are fine. Use a typical recent month.</p>
+
+        <div class="step">01 · The basics</div>
+        <div class="fields">
+          <label class="f full"><span>App Store or Google Play link <small>(recommended)</small></span><input id="storeUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://apps.apple.com/… or https://play.google.com/…"><p class="hint" id="lookupHint">Paste it and we'll fill in the basics from your public store listing.</p></label>
+          <div class="full appcard" id="appCard" hidden><img id="acIcon" alt=""><div><div class="an" id="acName"></div><div class="ad" id="acDev"></div><div class="am" id="acMeta"></div></div></div>
+          <label class="f full"><span>App name <small>(optional)</small></span><input id="appName" autocomplete="off" placeholder="e.g. Pocket Herbarium"></label>
+          <label class="f"><span>Category</span>
+            <select id="category">
+              <option value="productivity">Productivity &amp; tools</option>
+              <option value="utilities">Utilities</option>
+              <option value="health">Health &amp; fitness</option>
+              <option value="education">Education &amp; reference</option>
+              <option value="entertainment">Books, reading &amp; media</option>
+              <option value="games">Games</option>
+              <option value="social">Social &amp; communication</option>
+              <option value="finance">Finance</option>
+              <option value="lifestyle">Lifestyle &amp; other</option>
+            </select>
+          </label>
+          <label class="f"><span>Platform</span>
+            <select id="platform">
+              <option value="both">iOS + Android</option>
+              <option value="ios">iOS only</option>
+              <option value="android">Android only</option>
+              <option value="web">Web / desktop</option>
+            </select>
+          </label>
+          <div class="f full">
+            <span style="display:block;font-size:13px;font-weight:500;color:#2a2a2a;margin-bottom:8px">How do you make money? <small style="font-weight:400;color:#8a8a8a">(pick all that apply)</small></span>
+            <div class="seg" role="group" aria-label="Revenue models">
+              <input type="checkbox" id="m-subs" value="subs" checked><label for="m-subs">Subscriptions</label>
+              <input type="checkbox" id="m-iap" value="iap"><label for="m-iap">In-app purchases</label>
+              <input type="checkbox" id="m-ads" value="ads"><label for="m-ads">Ads</label>
+              <input type="checkbox" id="m-paid" value="paid"><label for="m-paid">Paid download</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">02 · Users</div>
+        <div class="fields">
+          <label class="f"><span>Monthly active users</span><input id="mau" inputmode="numeric" placeholder="25,000"></label>
+          <label class="f"><span>Daily active users</span><input id="dau" inputmode="numeric" placeholder="4,000"></label>
+          <label class="f"><span>New installs / month <small>(optional)</small></span><input id="installs" inputmode="numeric" placeholder="6,000"></label>
+          <label class="f"><span>Paying users <small>(optional)</small></span><input id="payers" inputmode="numeric" placeholder="600"></label>
+          <label class="f full"><span>Geo mix: share of users in top-tier markets</span>
+            <div class="range"><input type="range" id="tier1" min="0" max="100" step="5" value="45" aria-describedby="geoHint"><output id="tier1Out">45%</output></div>
+            <p class="hint" id="geoHint">US, Canada, UK, Australia, Western Europe, Nordics, Japan, Korea. Leave at 45% if you're not sure.</p></label>
+        </div>
+
+        <div class="step">03 · Engagement &amp; retention</div>
+        <div class="fields">
+          <label class="f"><span>Avg session length <small>(minutes, optional)</small></span><input id="session" inputmode="decimal" placeholder="4.5"></label>
+          <label class="f"><span>Day-1 retention <small>(optional)</small></span><div class="pctin"><input id="d1" inputmode="decimal" placeholder="28"></div></label>
+          <label class="f"><span>Day-30 retention <small>(optional)</small></span><div class="pctin"><input id="d30" inputmode="decimal" placeholder="6"></div><p class="hint">Share of new users still active 30 days later.</p></label>
+        </div>
+
+        <div class="step">04 · Money</div>
+        <div class="fields">
+          <label class="f"><span>Gross revenue / month</span><div class="money"><input id="revenue" inputmode="decimal" placeholder="4,500"></div><p class="hint">Before store fees. Include ads.</p></label>
+          <label class="f"><span>Costs / month</span><div class="money"><input id="costs" inputmode="decimal" placeholder="1,200"></div><p class="hint">Store fees, servers, tools, ads spend, contractors.</p></label>
+          <label class="f"><span>App age</span>
+            <select id="age">
+              <option value="0.5">Under 1 year</option>
+              <option value="2" selected>1–3 years</option>
+              <option value="4">3–5 years</option>
+              <option value="7">5+ years</option>
+            </select>
+          </label>
+          <label class="f"><span>Hours you spend / week <small>(optional)</small></span><input id="hours" inputmode="numeric" placeholder="5"></label>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <aside class="results" aria-live="polite">
+        <div class="card">
+          <div class="score-top">
+            <div class="eyebrow">Monetization Score</div>
+            <div class="score-row">
+              <div class="dial" aria-hidden="true">
+                <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#CC5A2A" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)"/></svg>
+                <div class="num"><div><span id="score">–</span><small>/ 100</small></div></div>
+              </div>
+              <div>
+                <div class="tier" id="tier">Waiting on numbers</div>
+                <div class="rank" id="rank">Add MAU and revenue to see your rank.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics" id="metrics"></div>
+
+          <div class="gate" id="gate">
+            <h3>Unlock your full report</h3>
+            <p>See what your app is likely worth, how much revenue you're leaving on the table, and the three changes we'd make first.</p>
+            <div class="teaser">
+              <div><span>Est. valuation</span><strong>$000k–$000k</strong></div>
+              <div><span>Upside / yr</span><strong>+$00,000</strong></div>
+            </div>
+            <form id="leadForm" novalidate>
+              <input type="email" id="email" required autocomplete="email" placeholder="you@yourapp.com" aria-label="Email">
+              <input id="appUrl" autocomplete="url" placeholder="App Store / Play link (optional)" aria-label="App link (optional)">
+              <div class="hp" aria-hidden="true"><label>Leave blank<input id="company" tabindex="-1" autocomplete="off"></label></div>
+              <label class="check"><input type="checkbox" id="openToOffer"> I'd be open to hearing what a2 would offer for this app. No pressure, no pitch deck.</label>
+              <button class="btn" id="unlock" type="submit" disabled>Show my full report →</button>
+              <p class="fine">We'll save your answers and email so a real person at a2 can follow up with your report. No newsletter, never sold. <a href="privacy.html#website">Privacy</a>.</p>
+              <p class="err" id="formErr" role="alert" hidden></p>
+            </form>
+          </div>
+
+          <div class="report" id="report">
+            <div class="big">
+              <div><span>Est. valuation</span><strong id="val">–</strong><em id="valNote"></em></div>
+              <div><span>Revenue upside / yr</span><strong id="upside">–</strong><em id="upNote"></em></div>
+              <div><span>Annual profit (SDE)</span><strong id="sde">–</strong><em>Revenue minus costs, ×12</em></div>
+              <div><span>Revenue / user / mo</span><strong id="arpuBig">–</strong><em id="arpuNote"></em></div>
+            </div>
+            <h3>What we'd change first</h3>
+            <ol class="recs" id="recs"></ol>
+            <div class="cta">
+              <p id="ctaText">Want a real number instead of a range? Send us your app link and we'll come back with an indicative offer in about a week. Cash at close, 2–4× SDE.</p>
+              <a class="btn" id="mailCta" href="mailto:acquisitions@a2apps.co">Talk to a2 →</a>
+            </div>
+            <p class="fine" style="margin-top:14px">Estimates are directional, based on category benchmarks and the numbers you entered. Not an offer.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="method">
+      <div class="eyebrow">How the score works</div>
+      <h2>No magic. Five numbers, weighed against your category.</h2>
+      <ul>
+        <li><strong>Revenue per user (40%)</strong> — gross monthly revenue ÷ MAU, compared with the typical app in your category, adjusted for platform and geo mix. Being 2× the benchmark adds ~22 points.</li>
+        <li><strong>Paid conversion (15%)</strong> — paying users ÷ MAU.</li>
+        <li><strong>Retention (15%)</strong> — day-30 retention (and day-1, if you have it). Retention is the biggest driver of what an app is worth.</li>
+        <li><strong>Engagement (10%)</strong> — DAU ÷ MAU and average session length.</li>
+        <li><strong>Margin (20%)</strong> — how much of every dollar you keep after costs.</li>
+      </ul>
+      <p>Anything you leave blank moves its weight to revenue per user.</p>
+      <h2 style="margin-top:40px">How we estimate your upside</h2>
+      <p>We work out what a typical app like yours earns per user: the category median, adjusted for platform (iOS users pay more) and geo mix (a user in the US is worth several times a user in an emerging market). Multiply that by your MAU, subtract what you earn today, and annualize: that's your upside to median. Top-quartile apps earn about 3× the median per user; that's the second number.</p>
+      <p>The valuation range is 2–4× annual profit (SDE), the multiples we pay, nudged up by a higher score, stronger retention and a longer track record.</p>
+      <p>Benchmarks are directional medians a2 uses when we look at apps: they're meant to tell you whether you're in the right ballpark, not to grade you to the decimal.</p>
+    </section>
+
+    <footer>
+      <div>© 2026 a2 apps LLC</div>
+      <div><a href="./">Home</a> &nbsp;•&nbsp; <a href="terms.html">Terms</a> &nbsp;•&nbsp; <a href="privacy.html">Privacy</a> &nbsp;•&nbsp; <a href="mailto:acquisitions@a2apps.co">acquisitions@a2apps.co</a></div>
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    // Directional category medians. arpu: monthly gross revenue per MAU (at a ~45% top-tier geo mix);
+    // conv: paying share of MAU; stick: DAU/MAU; sess: minutes per session; d1/d30: retention.
+    var BENCH = {
+      productivity:  { arpu: 0.30, conv: 0.030, stick: 0.15, sess: 5,  d1: 0.25, d30: 0.07, label: "productivity apps" },
+      utilities:     { arpu: 0.08, conv: 0.015, stick: 0.12, sess: 2,  d1: 0.25, d30: 0.05, label: "utility apps" },
+      health:        { arpu: 0.45, conv: 0.035, stick: 0.12, sess: 6,  d1: 0.22, d30: 0.06, label: "health & fitness apps" },
+      education:     { arpu: 0.25, conv: 0.025, stick: 0.15, sess: 9,  d1: 0.22, d30: 0.05, label: "education apps" },
+      entertainment: { arpu: 0.12, conv: 0.020, stick: 0.22, sess: 12, d1: 0.27, d30: 0.07, label: "reading & media apps" },
+      games:         { arpu: 0.12, conv: 0.020, stick: 0.18, sess: 8,  d1: 0.28, d30: 0.04, label: "games" },
+      social:        { arpu: 0.05, conv: 0.010, stick: 0.30, sess: 10, d1: 0.28, d30: 0.07, label: "social apps" },
+      finance:       { arpu: 0.35, conv: 0.030, stick: 0.15, sess: 3,  d1: 0.30, d30: 0.09, label: "finance apps" },
+      lifestyle:     { arpu: 0.15, conv: 0.020, stick: 0.15, sess: 5,  d1: 0.22, d30: 0.05, label: "lifestyle apps" }
+    };
+    var PLATFORM = { ios: 1.4, android: 0.65, both: 1.0, web: 1.0 };
+    var TOP_Q = 3; // top-quartile apps earn roughly 3x the median per user
+    // Geo: benchmarks assume ~45% of users in top-tier markets. 0% -> 0.35x, 45% -> 1x, 100% -> 1.8x.
+    var geoMult = function (t1) { return 0.35 + 1.45 * t1; };
+
+    var $ = function (id) { return document.getElementById(id); };
+    var num = function (id) { var v = String($(id).value || "").replace(/[^0-9.]/g, ""); var n = parseFloat(v); return isFinite(n) && n >= 0 ? n : null; };
+    // Accept "28", "28%" or "0.28" for 28%.
+    var pctNum = function (id) { var n = num(id); return n === null ? null : clamp(n >= 1 || /%/.test($(id).value) ? n / 100 : n, 0, 1); };
+    var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+    var ratioScore = function (r) { return r > 0 ? clamp(50 + 22 * Math.log2(r), 2, 99) : 2; };
+    var avg = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var fmt$ = function (n) {
+      var a = Math.abs(n);
+      if (a >= 1e6) return "$" + (n / 1e6).toFixed(a >= 1e7 ? 0 : 1) + "M";
+      if (a >= 1e3) return "$" + Math.round(n / 1e3) + "k";
+      return "$" + Math.round(n);
+    };
+    var fmtC = function (n) { return n < 1 ? "$" + n.toFixed(2) : "$" + n.toFixed(n < 10 ? 2 : 0); };
+    var pct = function (n) { return (n * 100).toFixed(n < 0.1 ? 1 : 0) + "%"; };
+    var mins = function (n) { return (n < 10 ? n.toFixed(1).replace(/\.0$/, "") : Math.round(n)) + " min"; };
+
+    ["mau", "dau", "installs", "payers", "revenue", "costs", "hours"].forEach(function (id) {
+      $(id).addEventListener("blur", function () { var n = num(id); if (n !== null) this.value = n.toLocaleString("en-US", { maximumFractionDigits: 2 }); });
+    });
+
+    var last = null, lookup = null;
+
+    function compute() {
+      var cat = $("category").value, plat = $("platform").value;
+      var b = BENCH[cat], pm = PLATFORM[plat];
+      var t1 = Number($("tier1").value) / 100, gm = geoMult(t1);
+      var mau = num("mau"), dau = num("dau"), rev = num("revenue"), costs = num("costs"), payers = num("payers");
+      var sess = num("session"), d1 = pctNum("d1"), d30 = pctNum("d30");
+      var models = Array.prototype.slice.call(document.querySelectorAll(".seg input:checked")).map(function (i) { return i.value; });
+      if (!mau || rev === null) return null;
+
+      var medArpu = b.arpu * pm * gm, arpu = rev / mau;
+      var parts = [], spare = 0;
+      var arpuPart = { key: "arpu", name: "Revenue per user / mo", val: fmtC(arpu), bench: "Benchmark " + fmtC(medArpu) + " (your platform & geo)", s: ratioScore(arpu / medArpu), w: 0.4 };
+      parts.push(arpuPart);
+
+      if (payers) {
+        var conv = payers / mau;
+        parts.push({ key: "conv", name: "Paid conversion", val: pct(conv), bench: "Median " + pct(b.conv), s: ratioScore(conv / b.conv), w: 0.15 });
+      } else spare += 0.15;
+
+      if (d1 !== null || d30 !== null) {
+        var rs = [], rv = [], rb = [];
+        if (d1 !== null) { rs.push(ratioScore(d1 / b.d1)); rv.push("D1 " + pct(d1)); rb.push("D1 " + pct(b.d1)); }
+        if (d30 !== null) { rs.push(ratioScore(d30 / b.d30)); rv.push("D30 " + pct(d30)); rb.push("D30 " + pct(b.d30)); }
+        // D30 matters more than D1 when we have both.
+        var retS = rs.length === 2 ? rs[0] * 0.35 + rs[1] * 0.65 : rs[0];
+        parts.push({ key: "ret", name: "Retention", val: rv.join(" · "), bench: "Median " + rb.join(" · "), s: retS, w: 0.15 });
+      } else spare += 0.15;
+
+      if (dau || sess) {
+        var es = [], ev = [], eb = [];
+        if (dau) { var stick = Math.min(dau / mau, 1); es.push(ratioScore(stick / b.stick)); ev.push(pct(stick) + " DAU/MAU"); eb.push(pct(b.stick)); }
+        if (sess) { es.push(ratioScore(sess / b.sess)); ev.push(mins(sess)); eb.push(mins(b.sess)); }
+        parts.push({ key: "eng", name: "Engagement", val: ev.join(" · "), bench: "Median " + eb.join(" · "), s: avg(es), w: 0.1, stickLow: dau && es[0] < 45, sessLow: sess && es[es.length - 1] < 45 });
+      } else spare += 0.1;
+
+      var margin = null;
+      if (costs !== null && rev > 0) {
+        margin = (rev - costs) / rev;
+        parts.push({ key: "margin", name: "Profit margin", val: pct(Math.max(margin, -9.99)), bench: "Healthy: 50%+", s: clamp(20 + 87.5 * margin, 2, 99), w: 0.2 });
+      } else spare += 0.2;
+      arpuPart.w += spare;
+
+      var score = Math.round(parts.reduce(function (a, p) { return a + p.s * p.w; }, 0));
+      var tier = score >= 80 ? "Elite monetizer" : score >= 62 ? "Strong" : score >= 40 ? "Solid, with upside" : "Leaving money on the table";
+      var top = clamp(Math.round((100 - score) / 5) * 5, 1, 95);
+      var rank = score >= 50 ? "Top " + top + "% of " + b.label : "Ahead of ~" + (100 - top) + "% of " + b.label;
+
+      // Full-report numbers
+      var sde = Math.max(0, (rev - (costs || 0)) * 12);
+      var ageAdj = { "0.5": -0.4, "2": 0, "4": 0.15, "7": 0.25 }[$("age").value] || 0;
+      var ret = parts.filter(function (p) { return p.key === "ret"; })[0];
+      var retAdj = ret ? clamp((ret.s - 50) / 100, -0.3, 0.3) : 0;
+      var mid = clamp(2 + 2 * (score / 100) + ageAdj + retAdj, 2, 4);
+      var lo = clamp(mid - 0.5, 2, 4), hi = clamp(mid + 0.5, 2, 4);
+      var upMed = Math.max(0, medArpu * mau - rev) * 12;
+      var upTop = Math.max(0, medArpu * TOP_Q * mau - rev) * 12;
+
+      var weakest = parts.slice().sort(function (a, b) { return a.s - b.s; });
+      var recs = buildRecs(weakest, models, { medArpu: medArpu, cat: cat, plat: plat, t1: t1 });
+
+      return { cat: cat, plat: plat, models: models, mau: mau, dau: dau, rev: rev, costs: costs, payers: payers,
+        tier1: t1, session: sess, d1: d1, d30: d30,
+        installs: num("installs"), hours: num("hours"), age: $("age").value, appName: $("appName").value.trim(),
+        arpu: arpu, medArpu: medArpu, parts: parts, score: score, tier: tier, rank: rank,
+        sde: sde, multLo: lo, multHi: hi, valLo: sde * lo, valHi: sde * hi, upMed: upMed, upTop: upTop, recs: recs };
+    }
+
+    function buildRecs(weakest, models, c) {
+      var has = function (m) { return models.indexOf(m) !== -1; };
+      var out = [];
+      var add = function (t, d) { if (out.length < 3 && !out.some(function (x) { return x[0] === t; })) out.push([t, d]); };
+      weakest.forEach(function (p) {
+        if (p.s >= 70) return;
+        if (p.key === "arpu") {
+          if (!has("subs")) add("Add a subscription tier", "Apps in your category that offer an annual plan typically earn several times more per user than one-off or ad-only apps. Start with one plan, a 7-day trial, and a paywall at the moment of highest value — not on launch.");
+          else add("Re-price and test your paywall", "Your revenue per user is below the " + fmtC(c.medArpu) + " we'd expect for your category, platform and geo mix. Most apps we buy are under-priced: test a higher annual price, show annual first, and add a paywall after onboarding.");
+          if (!has("ads") && c.cat !== "health" && c.cat !== "finance") add("Monetize the free tier", "Non-paying users earn you nothing. A single, well-placed rewarded or native ad unit can lift revenue without hurting retention.");
+        } else if (p.key === "conv") {
+          add("Lift paid conversion", "Fewer users pay than is typical. Gate one high-value feature, add a trial, and prompt at the moment a user hits the limit — not on a timer.");
+        } else if (p.key === "ret") {
+          add("Fix the first week", "Retention is below category, and it's the number buyers look at first. Cut onboarding to the one action that delivers value, send a day-2 and day-7 nudge, and find out what your churned users were trying to do.");
+        } else if (p.key === "eng") {
+          if (p.sessLow) add("Make each session worth more", "Sessions are shorter than typical. Surface the next useful thing at the end of every task — a related item, a saved draft, today's progress — so people stay a little longer.");
+          else add("Give people a reason to come back", "Engagement is below category. A daily habit loop (streaks, reminders, a widget) raises DAU/MAU — and daily users are the ones who pay.");
+        } else if (p.key === "margin") {
+          add("Cut costs before you grow", "Margins under 50% drag valuation. Audit server and tool spend, move to the 15% small-business store fee if eligible, and pause paid acquisition that doesn't pay back in 90 days.");
+        }
+      });
+      if (c.t1 < 0.3) add("Turn on regional pricing", "Most of your users are outside top-tier markets. Price-localizing your plans (and showing ads where people won't pay) usually lifts revenue in those countries more than any feature will.");
+      if (c.plat === "ios") add("Ship on Android", "You're iOS-only. A port often adds 30–60% more users at lower acquisition cost — and makes the app easier to sell.");
+      if (c.plat === "android") add("Ship on iOS", "iOS users typically pay 1.5–2× more per user. If your app works on Android, it's likely leaving the higher-paying half of the market untouched.");
+      if (c.t1 >= 0.3) add("Localize your store listing", "Translating screenshots and descriptions into 5–10 languages is a low-cost way to grow installs in markets competitors ignore.");
+      add("Raise prices for new users", "You're already monetizing well. A grandfathered price increase for new subscribers is usually the cheapest revenue you'll ever find.");
+      return out;
+    }
+
+    function render() {
+      $("tier1Out").textContent = $("tier1").value + "%";
+      var r = compute(); last = r;
+      var arc = $("arc"), C = 326.7;
+      $("unlock").disabled = !r;
+      if (!r) {
+        $("score").textContent = "–"; arc.style.strokeDashoffset = C;
+        $("tier").textContent = "Waiting on numbers"; $("rank").textContent = "Add MAU and revenue to see your rank.";
+        $("metrics").innerHTML = ""; return;
+      }
+      $("score").textContent = r.score;
+      arc.style.strokeDashoffset = C * (1 - r.score / 100);
+      $("tier").textContent = r.tier; $("rank").textContent = r.rank;
+      $("metrics").innerHTML = r.parts.map(function (p) {
+        return '<div class="metric"><div class="metric-head"><span class="metric-name">' + p.name + '</span><span class="metric-val">' + p.val + '</span></div>' +
+          '<div class="bar"><i style="width:' + p.s.toFixed(0) + '%"></i><b title="Category median"></b></div>' +
+          '<div class="metric-foot"><span>' + p.bench + '</span><span>' + Math.round(p.s) + '/100</span></div></div>';
+      }).join("");
+      if ($("report").classList.contains("on")) fillReport(r);
+    }
+
+    function appLink() { return ($("storeUrl").value || $("appUrl").value || "").trim(); }
+
+    function fillReport(r) {
+      $("val").textContent = r.sde > 0 ? fmt$(r.valLo) + "–" + fmt$(r.valHi) : "Not yet";
+      $("valNote").textContent = r.sde > 0 ? r.multLo.toFixed(1) + "–" + r.multHi.toFixed(1) + "× annual profit" : "Needs positive profit";
+      $("upside").textContent = r.upMed > 0 ? "+" + fmt$(r.upMed) : r.upTop > 0 ? "+" + fmt$(r.upTop) : "Maxed";
+      $("upNote").textContent = r.upMed > 0 ? "Just to reach median · +" + fmt$(r.upTop) + " at top quartile" : r.upTop > 0 ? "Reaching top-quartile per-user revenue" : "You're top-quartile already";
+      $("sde").textContent = fmt$(r.sde);
+      $("arpuBig").textContent = fmtC(r.arpu);
+      $("arpuNote").textContent = "Benchmark " + fmtC(r.medArpu) + " · top quartile " + fmtC(r.medArpu * TOP_Q);
+      $("recs").innerHTML = r.recs.map(function (x) { return "<li><strong>" + x[0] + "</strong>" + x[1] + "</li>"; }).join("");
+      var subj = "Monetization Score " + r.score + (r.appName ? " — " + r.appName : "");
+      var body = "Hey Andrew —%0A%0AI just ran the calculator. Score: " + r.score + " (" + r.tier + ")." +
+        "%0AApp: " + encodeURIComponent(r.appName || "") + "%0AApp link: " + encodeURIComponent(appLink()) +
+        "%0AMRR: $" + Math.round(r.rev) + "%0A%0AWould love an indicative offer.%0A%0AThanks!";
+      $("mailCta").href = "mailto:acquisitions@a2apps.co?subject=" + encodeURIComponent(subj) + "&body=" + body;
+    }
+
+    // ---- Store link lookup -------------------------------------------------
+    var lookupTimer = null, lookedUp = "";
+    function storeKind(u) { return /apps\.apple\.com|itunes\.apple\.com/i.test(u) ? "ios" : /play\.google\.com/i.test(u) ? "android" : null; }
+    function onStoreUrl() {
+      var u = $("storeUrl").value.trim(), kind = storeKind(u);
+      $("appUrl").style.display = u ? "none" : ""; // no need to ask twice
+      clearTimeout(lookupTimer);
+      if (!u) { $("appCard").hidden = true; $("lookupHint").textContent = "Paste it and we'll fill in the basics from your public store listing."; return; }
+      if (!kind) { $("lookupHint").textContent = "That doesn't look like an App Store or Google Play link — no problem, we'll keep it with your report."; return; }
+      if (u === lookedUp) return;
+      lookupTimer = setTimeout(function () {
+        lookedUp = u; $("lookupHint").textContent = "Looking up your store listing…";
+        fetch("/api/app-lookup?url=" + encodeURIComponent(u))
+          .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+          .then(function (d) { if (u === $("storeUrl").value.trim()) applyLookup(d, kind); })
+          .catch(function () { $("lookupHint").textContent = "Couldn't read that listing right now — fill in the details below and we'll keep the link with your report."; });
+      }, 350);
+    }
+    function applyLookup(d, kind) {
+      lookup = d;
+      if (d.icon) { $("acIcon").src = d.icon; $("acIcon").hidden = false; } else $("acIcon").hidden = true;
+      $("acName").textContent = d.name || "Your app";
+      $("acDev").textContent = d.developer || "";
+      var meta = [];
+      if (d.rating) meta.push("★ " + Number(d.rating).toFixed(1) + (d.ratingCount ? " · " + Number(d.ratingCount).toLocaleString("en-US") + " ratings" : ""));
+      if (d.installs) meta.push(d.installs + " downloads");
+      if (d.genre) meta.push(d.genre);
+      if (d.price) meta.push(d.price);
+      $("acMeta").textContent = meta.join(" · ");
+      $("appCard").hidden = false;
+      $("lookupHint").textContent = "Found it. We filled in what we could — check the details below.";
+      if (d.name && !$("appName").value) $("appName").value = d.name;
+      if (d.category && BENCH[d.category]) $("category").value = d.category;
+      var p = $("platform").value;
+      if (!(p === "both" && $("platform").dataset.touched)) $("platform").value = kind;
+      if (d.paid && !$("m-paid").checked) $("m-paid").checked = true;
+      render();
+    }
+    $("storeUrl").addEventListener("input", onStoreUrl);
+    $("storeUrl").addEventListener("paste", function () { setTimeout(onStoreUrl, 0); });
+    $("platform").addEventListener("change", function () { this.dataset.touched = "1"; });
+
+    document.querySelectorAll("input, select").forEach(function (el) {
+      if (el.closest("#leadForm") || el.id === "storeUrl") return;
+      el.addEventListener("input", render); el.addEventListener("change", render);
+    });
+
+    $("leadForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var err = $("formErr"); err.hidden = true;
+      var r = last || compute(); if (!r) return;
+      var email = $("email").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = "Please enter a valid email so we can send your report."; err.hidden = false; $("email").focus(); return; }
+      var btn = $("unlock"); btn.disabled = true; btn.textContent = "Crunching…";
+
+      var payload = {
+        email: email, appUrl: appLink(), openToOffer: $("openToOffer").checked, company: $("company").value,
+        store: lookup,
+        inputs: { appName: r.appName, category: r.cat, platform: r.plat, models: r.models, mau: r.mau, dau: r.dau, installs: r.installs,
+          payers: r.payers, revenue: r.rev, costs: r.costs, age: r.age, hours: r.hours,
+          tier1Share: r.tier1, sessionMinutes: r.session, d1Retention: r.d1, d30Retention: r.d30 },
+        results: { score: r.score, tier: r.tier, rank: r.rank, arpu: +r.arpu.toFixed(4), benchmarkArpu: +r.medArpu.toFixed(4), sde: Math.round(r.sde),
+          valuationLow: Math.round(r.valLo), valuationHigh: Math.round(r.valHi), upsideMedian: Math.round(r.upMed), upsideTopQuartile: Math.round(r.upTop),
+          components: r.parts.reduce(function (o, p) { o[p.key] = Math.round(p.s); return o; }, {}) },
+        page: location.pathname, referrer: document.referrer || null
+      };
+
+      var done = function () {
+        $("gate").style.display = "none";
+        $("report").classList.add("on");
+        fillReport(r);
+        if ($("openToOffer").checked) $("ctaText").textContent = "Thanks — you said you're open to an offer. Someone from a2 will email you within a few business days. Want to speed it up? Send your app link now.";
+        $("report").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+      fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        .then(function (res) { if (!res.ok) throw new Error(res.status); })
+        .catch(function () { /* Never hold the report hostage to our backend; the mailto CTA still works. */ })
+        .then(done);
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>
