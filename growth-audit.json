@@ -1,0 +1,9 @@
+{
+  "client_id": "https://a2apps.co/growth-audit.json",
+  "client_name": "Growth audit",
+  "client_uri": "https://a2apps.co",
+  "redirect_uris": ["http://127.0.0.1:4187/oauth/revenuecat"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none"
+}

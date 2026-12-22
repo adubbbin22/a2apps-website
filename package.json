@@ -4,6 +4,6 @@
   "version": "1.0.0",
   "description": "Static landing page for a2 apps",
   "scripts": {
-    "build": "mkdir -p dist && cp index.html terms.html privacy.html calculator.html og-image.png dist/"
+    "build": "mkdir -p dist && cp index.html terms.html privacy.html calculator.html og-image.png growth-audit.json dist/"
   }
 }
